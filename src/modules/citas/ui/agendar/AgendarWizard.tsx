@@ -20,14 +20,15 @@ interface Props {
   servicios: Servicio[];
   estilistas: Estilista[];
   bloques: BloqueDisponibilidad[];
+  serviciosIniciales?: number[]; // ids que llegan desde el catálogo de Servicios
 }
 
 const SELECCION_VACIA: SeleccionCita = { servicios: [], idEstilista: null, fecha: null, idDisponibilidad: null };
 
 /** Asistente de 3 pasos para agendar una cita: guarda lo que el cliente elige y qué paso se ve. */
-export function AgendarWizard({ servicios, estilistas, bloques }: Props) {
+export function AgendarWizard({ servicios, estilistas, bloques, serviciosIniciales = [] }: Props) {
   const [paso, setPaso] = useState<PasoAgendar>(1);
-  const [sel, setSel] = useState<SeleccionCita>(SELECCION_VACIA);
+  const [sel, setSel] = useState<SeleccionCita>({ ...SELECCION_VACIA, servicios: serviciosIniciales });
   const [confirmada, setConfirmada] = useState(false);
 
   // ---- Lo que se muestra a partir de la selección ----

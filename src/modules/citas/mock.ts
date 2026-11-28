@@ -5,17 +5,9 @@
 //  se borra.
 // =====================================================================
 import type { BloqueDisponibilidad } from "@/modules/disponibilidad/types";
-import type { Servicio } from "@/modules/servicios/types";
+import { serviciosDePrueba } from "@/modules/servicios/mock";
 import type { CitaDetalle, Estilista } from "./types";
 
-export const serviciosDePrueba: Servicio[] = [
-  { id_servicio: 1, nombre_servicio: "Corte dama diseño & estilizado", duracion_minutos: 45, precio: 550, activo: true },
-  { id_servicio: 2, nombre_servicio: "Aplicación de tinte & baño gloss", duracion_minutos: 120, precio: 1000, activo: true },
-  { id_servicio: 3, nombre_servicio: "Tratamiento hidratación profunda", duracion_minutos: 60, precio: 780, activo: true },
-  { id_servicio: 4, nombre_servicio: "Manicure rusa", duracion_minutos: 90, precio: 1200, activo: true },
-  { id_servicio: 5, nombre_servicio: "Perfilado de cejas & diseño", duracion_minutos: 30, precio: 490, activo: true },
-  { id_servicio: 6, nombre_servicio: "Peinado de evento", duracion_minutos: 60, precio: 650, activo: true },
-];
 
 export const estilistasDePrueba: Estilista[] = [
   { id_estilista: 1, nombre: "Camila Morales", especialidad: "Especialista en Colorimetría & Balayage" },
