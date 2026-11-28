@@ -24,7 +24,7 @@ export function NavbarCliente() {
           <Link
             key={href}
             href={href}
-            className={`rounded-lg px-3 py-2 text-sm font-medium transition ${
+            className={`rounded-full px-4 py-2 text-sm font-medium transition ${
               ruta.startsWith(href) ? "bg-celeste text-primario" : "text-marino/70 hover:bg-crema"
             }`}
           >
