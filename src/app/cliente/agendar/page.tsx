@@ -1,22 +1,7 @@
-import { EncabezadoSeccion } from "@/shared/ui/EncabezadoSeccion";
-import { Marcador } from "@/shared/ui/Marcador";
+import { AgendarWizard } from "@/modules/citas/ui/agendar/AgendarWizard";
+// TODO backend: reemplazar por GET /api/servicios, GET /api/estilistas y GET /api/disponibilidad
+import { bloquesDePrueba, estilistasDePrueba, serviciosDePrueba } from "@/modules/citas/mock";
 
 export default function PaginaAgendar() {
-  return (
-    <>
-      <EncabezadoSeccion
-        etiqueta="Reserva"
-        titulo="Agendar cita"
-        descripcion="Elige servicios, estilista, fecha y horario."
-      />
-      <Marcador
-        pendientes={[
-          "Asistente de 3 pasos: servicios, estilista + fecha + horario, confirmación",
-          "Duración total = suma de los servicios; solo bloques donde caben",
-          "Resumen lateral: estilista, fecha y hora, servicios, duración, precio y botón Confirmar",
-          "Datos: GET /api/estilistas, GET /api/disponibilidad, POST /api/citas",
-        ]}
-      />
-    </>
-  );
+  return <AgendarWizard servicios={serviciosDePrueba} estilistas={estilistasDePrueba} bloques={bloquesDePrueba} />;
 }
