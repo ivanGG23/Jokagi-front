@@ -1,0 +1,15 @@
+@import "tailwindcss";
+
+/* Colores del Figma de JOKAGI. Un color nuevo se agrega aquí, nunca en un componente. */
+@theme {
+  --color-fondo: #fdf8ef;
+  --color-crema: #f1ece2;
+  --color-marino: #0f2a47;
+  --color-primario: #1a5c8d;
+  --color-celeste: #d9e9f6;
+  --color-peligro: #b42318;
+}
+
+@theme inline {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+}

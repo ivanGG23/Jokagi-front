@@ -1,45 +1,36 @@
-# AgendaEstética JOKAGI
+This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
-Sistema web de agendamiento de citas para una estética. Base de datos
-PostgreSQL alojada en Supabase; aplicación en Next.js (frontend y backend).
+## Getting Started
 
-## Estructura
+First, run the development server:
 
-```
-supabase/
-├── migrations/   cambios a la BD, un archivo por cambio (AAAAMMDDHHMMSS_nombre.sql)
-├── seed.sql      datos de prueba
-└── reset.sql     borra TODO (uso manual, avisando al equipo)
-src/
-├── app/          rutas y páginas (frontend)
-├── modules/      un módulo por funcionalidad: ui/ (frontend) + server/ (backend)
-├── shared/       componentes, conexión a la BD y utilidades comunes
-└── middleware.ts protege las rutas por rol
+```bash
+npm run dev
+# or
+yarn dev
+# or
+pnpm dev
+# or
+bun dev
 ```
 
-## Configuración
+Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
-1. Copiar `.env.example` como `.env.local` y llenar `DATABASE_URL` y `SESSION_SECRET`.
-2. Instalar dependencias: `npm install`
-3. Levantar el proyecto: `npm run dev`
+You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
 
-## Reglas de trabajo con la base de datos (BD compartida en Supabase)
+This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
-1. **Todo cambio a la BD se escribe primero como archivo** en `supabase/migrations/`,
-   se sube a Git y después se ejecuta en el SQL Editor de Supabase.
-   Nunca modificar tablas con clics en el Table Editor: la BD y el repo se desfasan.
-2. **Nunca se edita una migración ya ejecutada.** Si algo cambia, se crea una migración nueva
-   con fecha posterior (por ejemplo `ALTER TABLE ...`).
-3. **Avisar al equipo** cuando se ejecute una migración.
-4. **`reset.sql` borra todos los datos.** Solo se corre a propósito y avisando.
-5. Los secretos (`.env.local`) nunca se suben a Git.
+## Learn More
 
-## Despliegue inicial de la BD
+To learn more about Next.js, take a look at the following resources:
 
-1. SQL Editor de Supabase -> ejecutar `supabase/migrations/20261124000000_esquema_inicial.sql`
-2. Ejecutar `supabase/seed.sql` (datos de prueba; contraseña de todos los usuarios: `Password123`)
+- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
+- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
 
-## Equipo
+You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
 
-Ramírez Trujillo Karolina Guadalupe · Girón Gómez Ivan · González Abarca Edy Jordan
-Universidad Politécnica de Chiapas — Ingeniería en Tecnologías de la Información e Innovación Digital
+## Deploy on Vercel
+
+The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+
+Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
