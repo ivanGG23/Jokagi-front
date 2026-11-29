@@ -1,5 +1,7 @@
+import { CatalogoServicios } from "@/modules/servicios/ui/CatalogoServicios";
 import { EncabezadoSeccion } from "@/shared/ui/EncabezadoSeccion";
-import { Marcador } from "@/shared/ui/Marcador";
+// TODO backend: reemplazar por GET /api/servicios (solo los activos)
+import { serviciosDePrueba } from "@/modules/servicios/mock";
 
 export default function PaginaCatalogoServicios() {
   return (
@@ -9,14 +11,7 @@ export default function PaginaCatalogoServicios() {
         titulo="Nuestros servicios"
         descripcion="Explora los tratamientos, compara duración y precio, y elige uno o varios para tu visita."
       />
-      <Marcador
-        pendientes={[
-          "Buscador por nombre y filtro por categoría (la tabla servicio aún no tiene categoría)",
-          "Tarjetas con nombre, duración y precio",
-          "Seleccionar uno o varios servicios y continuar a Agendar cita",
-          "Datos: GET /api/servicios (solo los activos)",
-        ]}
-      />
+      <CatalogoServicios servicios={serviciosDePrueba} />
     </>
   );
 }

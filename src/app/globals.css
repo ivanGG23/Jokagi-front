@@ -13,3 +13,17 @@
 @theme inline {
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
 }
+
+/* Colores agregados para las pantallas del cliente (Agendar cita y Mis citas) */
+@theme {
+  --color-superficie: #ffffff;     /* tarjetas blancas */
+  --color-crema-clara: #f7f3ea;    /* días del calendario, fondos suaves */
+  --color-piedra: #ece8df;         /* paso pendiente, botón "Ver detalle" */
+  --color-seleccion: #eff4f4;      /* tarjeta seleccionada */
+  --color-noche: #00172f;          /* barra "Total a pagar" */
+  --color-gris: #595d62;           /* texto secundario */
+  --color-gris-claro: #a4acb1;     /* texto deshabilitado */
+  --color-borde: #e6e2d9;          /* líneas y bordes suaves */
+  --color-peligro-suave: #ffdad6;  /* fondo de avisos de cancelación */
+  --color-peligro-texto: #93000a;  /* texto rojo oscuro */
+}
