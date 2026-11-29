@@ -1,5 +1,5 @@
 import { api, ErrorApi } from "@/shared/api/cliente";
-import { SERVICIOS_MOCK } from "./mock";
+import { SERVICIOS_MOCK, serviciosDePrueba } from "./mock";
 import type { DatosServicio, Servicio } from "./types";
 
 // Mientras no exista el backend se trabaja con datos de prueba (mock.ts).
@@ -16,6 +16,12 @@ function validarDuplicado(nombre: string, idActual?: number) {
   if (repetido) throw new ErrorApi("Ya existe un servicio con ese nombre", 409);
 }
 // --------------------------------------------
+
+/** Catálogo del cliente: solo los servicios activos (GET /api/servicios). */
+export async function listarServiciosActivos(): Promise<Servicio[]> {
+  if (USAR_MOCK) return serviciosDePrueba.filter((s) => s.activo);
+  return api<Servicio[]>("/servicios");
+}
 
 /** El administrador ve todos los servicios, también los inactivos. */
 export async function listarServicios(): Promise<Servicio[]> {
