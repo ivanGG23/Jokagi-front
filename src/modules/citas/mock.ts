@@ -6,7 +6,7 @@
 // =====================================================================
 import type { BloqueDisponibilidad } from "@/modules/disponibilidad/types";
 import { serviciosDePrueba } from "@/modules/servicios/mock";
-import type { CitaAgenda, CitaDetalle, Estilista } from "./types";
+import type { CitaAgenda, CitaDetalle, EstadoCita, Estilista } from "./types";
 
 
 export const estilistasDePrueba: Estilista[] = [
@@ -156,4 +156,51 @@ export const citasAgendaDePrueba: CitaAgenda[] = [
   { id_cita: 33, estado: "pendiente", fecha_creacion: "2026-11-27", bloque: ocupar(6), estilista: camila, servicios: [servicio(3)], cliente: ana },
   // Viernes 11
   { id_cita: 34, estado: "confirmada", fecha_creacion: "2026-11-24", bloque: ocupar(12), estilista: camila, servicios: [servicio(1), servicio(5)], cliente: daniela },
+];
+
+// ---------------------------------------------------------------------
+// Agenda general (admin): las cuatro estilistas
+// ---------------------------------------------------------------------
+
+export const FECHA_DEMO = "2026-12-03";
+
+export const estilistasGeneral: Estilista[] = [...estilistasDePrueba, sofia, valeria];
+
+export const bloquesGeneral: BloqueDisponibilidad[] = [
+  ...bloquesDePrueba,
+  reservado(101, 2, FECHA_DEMO, "10:00", "12:00"),
+  reservado(102, 3, FECHA_DEMO, "09:00", "11:00"),
+  reservado(103, 3, FECHA_DEMO, "11:30", "13:00"),
+  { ...reservado(104, 3, FECHA_DEMO, "14:00", "15:30"), estado: "disponible" }, // su cita se canceló
+  reservado(105, 4, FECHA_DEMO, "11:00", "14:00"),
+  reservado(106, 4, FECHA_DEMO, "15:00", "18:00"),
+];
+
+const citaGeneral = (
+  id_cita: number,
+  idBloque: number,
+  estado: EstadoCita,
+  idServicio: number,
+  nombreCliente: string,
+): CitaAgenda => {
+  const bloqueCita = bloquesGeneral.find((b) => b.id_disponibilidad === idBloque)!;
+  return {
+    id_cita,
+    estado,
+    fecha_creacion: "2026-11-27",
+    bloque: bloqueCita,
+    estilista: estilistasGeneral.find((e) => e.id_estilista === bloqueCita.id_estilista)!,
+    servicios: [servicio(idServicio)],
+    cliente: { id_usuario: 100 + id_cita, nombre: nombreCliente, telefono: "9610000000" },
+  };
+};
+
+export const citasGeneral: CitaAgenda[] = [
+  ...citasAgendaDePrueba,
+  citaGeneral(101, 101, "completada", 2, "Santiago Arismendi"),
+  citaGeneral(102, 102, "confirmada", 3, "Fernanda Landa"),
+  citaGeneral(103, 103, "pendiente", 1, "Lucía Ortiz"),
+  citaGeneral(104, 104, "cancelada", 6, "Clara Zepeda"),
+  citaGeneral(105, 105, "confirmada", 4, "Paola Treviño"),
+  citaGeneral(106, 106, "pendiente", 4, "Beatriz Domínguez"),
 ];
