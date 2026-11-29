@@ -7,3 +7,7 @@ This version has breaking changes — APIs, conventions, and file structure may 
 This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
 
 <!-- END:nextjs-agent-rules -->
+
+## Pendientes del proyecto
+
+Consultar `PENDIENTES.md` al trabajar en imágenes o en la landing: la integración con Supabase Storage todavía está pendiente. Los componentes aceptan URLs opcionales y muestran un respaldo visual mientras no hay imágenes.
