@@ -5,3 +5,6 @@ export interface Servicio {
   precio: number;
   activo: boolean;
 }
+
+/** Lo que se manda al backend para crear o editar un servicio. */
+export type DatosServicio = Omit<Servicio, "id_servicio">;
