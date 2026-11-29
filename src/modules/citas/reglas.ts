@@ -4,7 +4,7 @@
 import type { BloqueDisponibilidad } from "@/modules/disponibilidad/types";
 import type { Servicio } from "@/modules/servicios/types";
 import { minutosEntre } from "@/shared/utils/formato";
-import type { CitaDetalle, SeleccionCita } from "./types";
+import type { CitaDetalle, EstadoCita, SeleccionCita } from "./types";
 
 // ---------------------------------------------------------------------
 // Servicios y bloques
@@ -89,4 +89,67 @@ export function separarCitas(citas: CitaDetalle[]) {
       .filter((c) => c.estado === "completada" || c.estado === "cancelada")
       .sort((a, b) => momento(b).localeCompare(momento(a))),
   };
+}
+
+// ---------------------------------------------------------------------
+// Agenda de la estilista
+// ---------------------------------------------------------------------
+
+/** Citas de un día, ordenadas por hora */
+export function citasDelDia<T extends CitaDetalle>(citas: T[], fecha: string): T[] {
+  return citas.filter((c) => c.bloque.fecha === fecha).sort((a, b) => momento(a).localeCompare(momento(b)));
+}
+
+/** Números de las tarjetas de la agenda (las canceladas no cuentan) */
+export function resumenDia(citas: CitaDetalle[]) {
+  const activas = citas.filter((c) => c.estado !== "cancelada");
+  return {
+    citas: activas.length,
+    porConfirmar: activas.filter((c) => c.estado === "pendiente").length,
+    ingreso: activas.reduce((total, c) => total + totalesDeServicios(c.servicios).precio, 0),
+  };
+}
+
+/**
+ * Primer día con horarios a partir de "desde" (incluido), o null si no hay.
+ * Sirve para abrir la agenda en el próximo día con trabajo.
+ */
+export function proximoDiaConHorarios(bloques: BloqueDisponibilidad[], desde: string): string | null {
+  const fechas = bloques.map((b) => b.fecha).filter((f) => f >= desde).sort();
+  return fechas[0] ?? null;
+}
+
+/** Un renglón de la agenda: un bloque con su cita, o un bloque libre */
+export type RenglonAgenda<T extends CitaDetalle> =
+  | { tipo: "cita"; bloque: BloqueDisponibilidad; cita: T }
+  | { tipo: "libre"; bloque: BloqueDisponibilidad };
+
+/**
+ * Arma la agenda de un día: todos los bloques en orden de hora.
+ * Si un bloque tiene una cita activa, el renglón es la cita; si no, es "libre".
+ * Las canceladas van aparte (su bloque vuelve a quedar libre).
+ */
+export function agendaDelDia<T extends CitaDetalle>(bloques: BloqueDisponibilidad[], citas: T[], fecha: string) {
+  const delDia = citasDelDia(citas, fecha);
+  const activas = delDia.filter((c) => c.estado !== "cancelada");
+
+  const renglones: RenglonAgenda<T>[] = bloques
+    .filter((b) => b.fecha === fecha)
+    .sort((a, b) => a.hora_inicio.localeCompare(b.hora_inicio))
+    .map((bloque) => {
+      const cita = activas.find((c) => c.bloque.id_disponibilidad === bloque.id_disponibilidad);
+      return cita ? { tipo: "cita", bloque, cita } : { tipo: "libre", bloque };
+    });
+
+  return { renglones, canceladas: delDia.filter((c) => c.estado === "cancelada") };
+}
+
+/**
+ * Siguiente paso de una cita en manos de la estilista:
+ * pendiente -> confirmada -> completada. Las demás ya no cambian.
+ */
+export function siguienteEstado(estado: EstadoCita): EstadoCita | null {
+  if (estado === "pendiente") return "confirmada";
+  if (estado === "confirmada") return "completada";
+  return null;
 }

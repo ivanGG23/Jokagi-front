@@ -34,3 +34,15 @@ export interface SeleccionCita {
 }
 
 export type PasoAgendar = 1 | 2 | 3;
+
+/** Datos del cliente que ve la estilista en su agenda (tabla usuario) */
+export interface ClienteCita {
+  id_usuario: number;
+  nombre: string;
+  telefono: string;
+}
+
+/** Cita vista desde la agenda de la estilista: igual que CitaDetalle, más quién es el cliente */
+export interface CitaAgenda extends CitaDetalle {
+  cliente: ClienteCita;
+}

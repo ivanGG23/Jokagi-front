@@ -1,5 +1,7 @@
+import { DisponibilidadVista } from "@/modules/disponibilidad/ui/DisponibilidadVista";
 import { EncabezadoSeccion } from "@/shared/ui/EncabezadoSeccion";
-import { Marcador } from "@/shared/ui/Marcador";
+// TODO backend: reemplazar por la estilista de la sesión y GET /api/disponibilidad?estilista=<id>
+import { estilistaActual, misBloquesDePrueba } from "@/modules/disponibilidad/mock";
 
 export default function PaginaMiDisponibilidad() {
   return (
@@ -7,17 +9,9 @@ export default function PaginaMiDisponibilidad() {
       <EncabezadoSeccion
         etiqueta="Portal estilista"
         titulo="Mi disponibilidad"
-        descripcion="Define los bloques de horario en los que los clientes pueden reservar contigo."
+        descripcion="Los horarios en los que los clientes pueden agendar contigo. Solo puedes cambiar los que siguen libres."
       />
-      <Marcador
-        pendientes={[
-          "Esta pantalla todavía no tiene diseño en Figma",
-          "Generar varios bloques a la vez: rango de fechas, días de la semana, horario y duración del bloque",
-          "Lista de bloques; solo los libres se pueden editar o borrar",
-          "Los bloques de un mismo estilista no pueden traslaparse (lo valida la BD)",
-          "Datos: tabla disponibilidad",
-        ]}
-      />
+      <DisponibilidadVista idEstilista={estilistaActual.id_estilista} bloquesIniciales={misBloquesDePrueba} />
     </>
   );
 }

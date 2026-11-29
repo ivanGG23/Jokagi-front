@@ -6,7 +6,7 @@
 // =====================================================================
 import type { BloqueDisponibilidad } from "@/modules/disponibilidad/types";
 import { serviciosDePrueba } from "@/modules/servicios/mock";
-import type { CitaDetalle, Estilista } from "./types";
+import type { CitaAgenda, CitaDetalle, Estilista } from "./types";
 
 
 export const estilistasDePrueba: Estilista[] = [
@@ -127,4 +127,33 @@ export const citasDePrueba: CitaDetalle[] = [
     estilista: camila,
     servicios: [servicio(5)],
   },
+];
+
+// ---------------------------------------------------------------------
+// Agenda de la estilista (Camila Morales)
+// ---------------------------------------------------------------------
+
+/** Toma un bloque de bloquesDePrueba y lo marca como reservado (en la BD lo hace agendar_cita()) */
+const ocupar = (idBloque: number): BloqueDisponibilidad => ({
+  ...bloquesDePrueba.find((b) => b.id_disponibilidad === idBloque)!,
+  estado: "reservado",
+});
+
+const mariana = { id_usuario: 4, nombre: "Mariana Lozano", telefono: "9611234567" };
+const sofiaR = { id_usuario: 7, nombre: "Sofía Ramírez", telefono: "9617654321" };
+const lucia = { id_usuario: 8, nombre: "Lucía Hernández", telefono: "9615551234" };
+const pedro = { id_usuario: 9, nombre: "Pedro Gómez", telefono: "9618889900" };
+const ana = { id_usuario: 10, nombre: "Ana Torres", telefono: "9613332211" };
+const daniela = { id_usuario: 11, nombre: "Daniela Ruiz", telefono: "9614445566" };
+
+export const citasAgendaDePrueba: CitaAgenda[] = [
+  // Jueves 3 de diciembre: 3 citas y un hueco libre (13:00)
+  { id_cita: 21, estado: "confirmada", fecha_creacion: "2026-11-20", bloque: ocupar(1), estilista: camila, servicios: [servicio(1), servicio(2)], cliente: mariana },
+  { id_cita: 30, estado: "pendiente", fecha_creacion: "2026-11-26", bloque: ocupar(3), estilista: camila, servicios: [servicio(4)], cliente: sofiaR },
+  { id_cita: 31, estado: "confirmada", fecha_creacion: "2026-11-27", bloque: ocupar(4), estilista: camila, servicios: [servicio(5)], cliente: lucia },
+  // Viernes 4: una cancelada (su bloque vuelve a quedar libre) y una pendiente
+  { id_cita: 32, estado: "cancelada", fecha_creacion: "2026-11-22", bloque: bloquesDePrueba[4], estilista: camila, servicios: [servicio(3)], cliente: pedro },
+  { id_cita: 33, estado: "pendiente", fecha_creacion: "2026-11-27", bloque: ocupar(6), estilista: camila, servicios: [servicio(3)], cliente: ana },
+  // Viernes 11
+  { id_cita: 34, estado: "confirmada", fecha_creacion: "2026-11-24", bloque: ocupar(12), estilista: camila, servicios: [servicio(1), servicio(5)], cliente: daniela },
 ];
