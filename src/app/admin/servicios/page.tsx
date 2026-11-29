@@ -1,7 +1,66 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import { ErrorApi } from "@/shared/api/cliente";
 import { EncabezadoSeccion } from "@/shared/ui/EncabezadoSeccion";
-import { Marcador } from "@/shared/ui/Marcador";
+import { actualizarServicio, crearServicio, listarServicios } from "@/modules/servicios/api";
+import { filtrarServicios } from "@/modules/servicios/reglas";
+import type { DatosServicio, Servicio } from "@/modules/servicios/types";
+import { BarraServicios } from "@/modules/servicios/ui/BarraServicios";
+import { ModalServicio } from "@/modules/servicios/ui/ModalServicio";
+import { ResumenServicios } from "@/modules/servicios/ui/ResumenServicios";
+import { TablaServicios } from "@/modules/servicios/ui/TablaServicios";
+
+const mensaje = (e: unknown, defecto: string) => (e instanceof ErrorApi ? e.message : defecto);
 
 export default function PaginaServicios() {
+  const [servicios, setServicios] = useState<Servicio[]>([]);
+  const [cargando, setCargando] = useState(true);
+  const [errorCarga, setErrorCarga] = useState<string | null>(null);
+  const [busqueda, setBusqueda] = useState("");
+  const [editando, setEditando] = useState<Servicio | "nuevo" | null>(null);
+  const [guardando, setGuardando] = useState(false);
+  const [errorGuardado, setErrorGuardado] = useState<string | null>(null);
+
+  const cargar = useCallback(async () => {
+    try {
+      setServicios(await listarServicios());
+      setErrorCarga(null);
+    } catch (e) {
+      setErrorCarga(mensaje(e, "No se pudieron cargar los servicios"));
+    } finally {
+      setCargando(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    void cargar();
+  }, [cargar]);
+
+  const cerrarModal = useCallback(() => {
+    setEditando(null);
+    setErrorGuardado(null);
+  }, []);
+
+  async function guardar(datos: DatosServicio) {
+    if (!editando) return;
+    setGuardando(true);
+    setErrorGuardado(null);
+    try {
+      if (editando === "nuevo") await crearServicio(datos);
+      else await actualizarServicio(editando.id_servicio, datos);
+      cerrarModal();
+      await cargar();
+    } catch (e) {
+      setErrorGuardado(mensaje(e, "No se pudo guardar el servicio"));
+    } finally {
+      setGuardando(false);
+    }
+  }
+
+  const visibles = filtrarServicios(servicios, busqueda);
+
   return (
     <>
       <EncabezadoSeccion
@@ -9,13 +68,23 @@ export default function PaginaServicios() {
         titulo="Catálogo y Gestión de Servicios"
         descripcion="Administra la oferta del salón, los tiempos de atención y los precios."
       />
-      <Marcador
-        pendientes={[
-          "Buscador por nombre y botón Agregar servicio",
-          "Tabla: nombre, duración, precio y acción Editar",
-          "Modal de crear / editar con casilla Activo (los servicios se desactivan, no se borran)",
-          "Datos: tabla servicio (requiere la columna activo)",
-        ]}
+      <BarraServicios busqueda={busqueda} onBuscar={setBusqueda} onAgregar={() => setEditando("nuevo")} />
+      <TablaServicios
+        servicios={visibles}
+        cargando={cargando}
+        error={errorCarga}
+        hayBusqueda={busqueda.trim() !== ""}
+        onEditar={setEditando}
+      />
+      {!cargando && !errorCarga && <ResumenServicios servicios={servicios} />}
+
+      <ModalServicio
+        abierto={editando !== null}
+        servicio={editando === "nuevo" ? null : editando}
+        guardando={guardando}
+        errorServidor={errorGuardado}
+        onGuardar={guardar}
+        onCerrar={cerrarModal}
       />
     </>
   );
