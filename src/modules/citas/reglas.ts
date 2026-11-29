@@ -153,3 +153,55 @@ export function siguienteEstado(estado: EstadoCita): EstadoCita | null {
   if (estado === "confirmada") return "completada";
   return null;
 }
+
+// ---------------------------------------------------------------------
+// Agenda general (admin)
+// ---------------------------------------------------------------------
+
+/**
+ * Resumen del día de UNA estilista a partir de sus bloques:
+ * turno (primera entrada y última salida) y porcentaje de tiempo con cita activa.
+ * Devuelve null si ese día no tiene bloques.
+ */
+export function turnoDelDia(bloques: BloqueDisponibilidad[], idsOcupados: Set<number>) {
+  if (bloques.length === 0) return null;
+
+  const total = bloques.reduce((suma, b) => suma + duracionBloque(b), 0);
+  const ocupados = bloques.filter((b) => idsOcupados.has(b.id_disponibilidad));
+  const minutosOcupados = ocupados.reduce((suma, b) => suma + duracionBloque(b), 0);
+
+  return {
+    inicio: bloques.map((b) => b.hora_inicio).sort()[0],
+    fin: bloques.map((b) => b.hora_fin).sort().at(-1)!,
+    citas: ocupados.length,
+    porcentaje: Math.round((minutosOcupados / total) * 100),
+  };
+}
+
+/**
+ * Horarios donde se puede agendar una cita: bloques de esa estilista en esa fecha,
+ * sin cita activa, donde quepa el servicio y que todavía no hayan empezado.
+ * "ahora" es "AAAA-MM-DDHH:MM:SS".
+ */
+export function horariosLibres(
+  bloques: BloqueDisponibilidad[],
+  citas: CitaDetalle[],
+  idEstilista: number,
+  fecha: string,
+  duracion: number,
+  ahora: string,
+): BloqueDisponibilidad[] {
+  const ocupados = new Set(
+    citas.filter((c) => c.estado !== "cancelada").map((c) => c.bloque.id_disponibilidad),
+  );
+  return bloques
+    .filter(
+      (b) =>
+        b.id_estilista === idEstilista &&
+        b.fecha === fecha &&
+        !ocupados.has(b.id_disponibilidad) &&
+        cabeEnBloque(b, duracion) &&
+        b.fecha + b.hora_inicio > ahora,
+    )
+    .sort((a, b) => a.hora_inicio.localeCompare(b.hora_inicio));
+}

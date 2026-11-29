@@ -1,22 +1,30 @@
-import { EncabezadoSeccion } from "@/shared/ui/EncabezadoSeccion";
-import { Marcador } from "@/shared/ui/Marcador";
+import { Store, UserRound } from "lucide-react";
+// TODO backend: reemplazar por GET /api/citas, /api/disponibilidad y /api/servicios
+import { bloquesGeneral, citasGeneral, estilistasGeneral, FECHA_DEMO } from "@/modules/citas/mock";
+import { AgendaGeneral } from "@/modules/citas/ui/general/AgendaGeneral";
+import { serviciosDePrueba } from "@/modules/servicios/mock";
 
 export default function PaginaAgendaGeneral() {
   return (
     <>
-      <EncabezadoSeccion
-        etiqueta="Centro de operaciones"
-        titulo="Agenda general del salón"
-        descripcion="Control centralizado de citas y disponibilidad de todos los estilistas."
-      />
-      <Marcador
-        pendientes={[
-          "Filtros: fecha, Día / Semana, estilista y estado de la cita",
-          "Una columna por estilista con sus citas (estado, cliente, servicios, monto)",
-          "Panel lateral Disponibilidad del día: turno y porcentaje de ocupación por estilista",
-          "El administrador solo consulta y cancela citas",
-          "Datos: cita, disponibilidad, estilista, usuario",
-        ]}
+      <div className="mb-4 flex items-center justify-between gap-4 text-sm">
+        <p className="flex items-center gap-2 font-medium">
+          <Store size={16} /> Sucursal Roma Norte
+        </p>
+        <div className="flex items-center gap-3">
+          <span className="rounded-full bg-celeste px-3 py-1 text-[11px] font-bold uppercase">Modo operativo</span>
+          <span className="flex size-8 items-center justify-center rounded-full bg-marino text-white">
+            <UserRound size={16} />
+          </span>
+        </div>
+      </div>
+
+      <AgendaGeneral
+        estilistas={estilistasGeneral}
+        bloques={bloquesGeneral}
+        citas={citasGeneral}
+        servicios={serviciosDePrueba}
+        fechaInicial={FECHA_DEMO}
       />
     </>
   );
