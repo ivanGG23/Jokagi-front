@@ -1,5 +1,19 @@
 import { api } from "@/shared/api/cliente";
-import type { DatosRegistro } from "./reglas";
+import type { DatosLogin, DatosRegistro } from "./reglas";
+import type { Usuario } from "@/modules/usuarios/types";
+
+export interface RespuestaLogin {
+  token: string;
+  usuario: Usuario;
+}
+
+export async function iniciarSesion(datos: DatosLogin): Promise<RespuestaLogin> {
+  return api<RespuestaLogin>("/auth/login", {
+    method: "POST",
+    cache: "no-store",
+    body: JSON.stringify({ correo: datos.correo.trim().toLowerCase(), password: datos.password }),
+  });
+}
 
 export interface RespuestaRegistro {
   mensaje: string;

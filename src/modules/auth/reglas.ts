@@ -28,12 +28,15 @@ export function validarRegistro(datos: DatosRegistro): ErroresRegistro {
 export type DatosLogin = Pick<DatosRegistro, "correo" | "password">;
 export type ErroresLogin = Partial<Record<keyof DatosLogin, string>>;
 
-/** El acceso solo exige una contraseña presente; las reglas de creación son del registro. */
+/** El acceso exige contraseña presente y de hasta 72 bytes; no repite las reglas de creación. */
 export function validarLogin(datos: DatosLogin): ErroresLogin {
   const errores: ErroresLogin = {};
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(datos.correo.trim()) || datos.correo.trim().length > 254) {
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(datos.correo.trim())) {
     errores.correo = "Escribe un correo electrónico válido.";
+  } else if (datos.correo.trim().length > 150) {
+    errores.correo = "Usa un máximo de 150 caracteres.";
   }
   if (!datos.password) errores.password = "Escribe tu contraseña.";
+  else if (new TextEncoder().encode(datos.password).length > 72) errores.password = "La contraseña no puede superar 72 bytes.";
   return errores;
 }
