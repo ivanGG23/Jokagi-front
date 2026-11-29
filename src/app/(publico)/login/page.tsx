@@ -1,28 +1,23 @@
-import Link from "next/link";
-import { Button } from "@/shared/ui/Button";
-import { Input } from "@/shared/ui/Input";
+import type { Metadata } from "next";
+import { Sprout } from "lucide-react";
+import { LoginForm } from "@/modules/auth/ui/LoginForm";
+
+export const metadata: Metadata = { title: "Iniciar sesión | JOKAGI" };
 
 export default function PaginaLogin() {
   return (
-    <div className="mx-auto max-w-md px-6 py-12">
-      <div className="rounded-2xl bg-crema/60 p-8">
-        <h1 className="text-2xl font-extrabold">Iniciar sesión</h1>
-        <p className="mt-1 text-sm text-marino/70">Entra con tu correo y contraseña.</p>
-
-        {/* TODO: conectar con POST /api/auth/login; según el rol, llevar a /cliente, /estilista o /admin */}
-        <form className="mt-6 space-y-4">
-          <Input etiqueta="Correo electrónico" name="correo" type="email" placeholder="correo@ejemplo.com" />
-          <Input etiqueta="Contraseña" name="password" type="password" />
-          <Button className="w-full">Entrar</Button>
-        </form>
-
-        <p className="mt-5 text-center text-sm text-marino/70">
-          ¿Aún no tienes cuenta?{" "}
-          <Link href="/registro" className="font-semibold text-primario">
-            Regístrate
-          </Link>
-        </p>
-      </div>
+    <div className="mx-auto max-w-md px-4 pt-16 pb-16">
+      <section aria-labelledby="titulo-login" className="rounded-xl bg-linear-to-bl from-celeste/35 via-superficie to-superficie px-8 pt-8 pb-9 shadow-[0_12px_24px_-16px_rgba(15,42,71,0.25)]">
+        <div className="text-center">
+          <span className="mx-auto flex size-11 items-center justify-center rounded-full bg-crema-clara text-primario">
+            <Sprout size={24} strokeWidth={1.7} aria-hidden />
+          </span>
+          <p className="mt-2 text-base font-bold tracking-wide text-marino">JOKAGI <span className="text-[9px] font-semibold tracking-[0.12em] text-primario">STUDIO</span></p>
+          <h1 id="titulo-login" className="mt-1 text-xl font-semibold text-marino">Bienvenido de vuelta</h1>
+          <p className="mx-auto mt-2 max-w-xs text-[13px] leading-relaxed text-gris">Ingresa a tu cuenta para gestionar tus citas y tratamientos en un solo lugar.</p>
+        </div>
+        <LoginForm />
+      </section>
     </div>
   );
 }
