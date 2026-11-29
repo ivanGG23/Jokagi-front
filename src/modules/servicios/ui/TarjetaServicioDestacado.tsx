@@ -15,7 +15,7 @@ export function TarjetaServicioDestacado({ servicio, etiqueta, descripcion, imag
   return (
     <article className="flex h-full flex-col rounded-2xl bg-superficie p-5 shadow-[0_1px_2px_rgba(15,42,71,0.04)]">
       <div className="relative">
-        <ImagenOpcional src={imagenUrl} alt={servicio.nombre_servicio} className="aspect-[5/4] rounded-xl bg-crema-clara"
+        <ImagenOpcional src={servicio.imagen_url ?? imagenUrl} alt={servicio.nombre_servicio} className="aspect-[5/4] rounded-xl bg-crema-clara"
           respaldo={<div className="absolute inset-0 flex items-center justify-center bg-linear-to-br from-crema-clara to-crema">
             <span className="flex size-16 items-center justify-center rounded-full border border-superficie bg-superficie/60 text-primario/70"><Scissors size={28} strokeWidth={1.3} aria-hidden /></span>
           </div>} />

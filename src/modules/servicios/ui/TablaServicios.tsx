@@ -1,5 +1,7 @@
 import { formatearDuracion, formatearPrecio } from "@/shared/utils/formato";
 import type { Servicio } from "../types";
+import { ImageIcon } from "lucide-react";
+import { ImagenOpcional } from "@/shared/ui/ImagenOpcional";
 
 interface Props {
   servicios: Servicio[];
@@ -33,13 +35,17 @@ export function TablaServicios({ servicios, cargando, error, hayBusqueda, onEdit
         !error &&
         servicios.map((s) => (
           <div key={s.id_servicio} className={`${COLUMNAS} border-t border-crema py-4 text-sm`}>
-            <div className={s.activo ? "" : "opacity-50"}>
+            <div className={`flex items-center gap-3 ${s.activo ? "" : "opacity-50"}`}>
+              <ImagenOpcional src={s.imagen_url} alt={s.nombre_servicio} className="size-12 shrink-0 rounded-lg bg-crema-clara"
+                respaldo={<span className="flex h-full items-center justify-center text-gris"><ImageIcon size={18} aria-hidden /></span>} />
+              <div>
               <p className="font-semibold">{s.nombre_servicio}</p>
               {!s.activo && (
                 <span className="mt-1 inline-block rounded-full bg-crema px-2 py-0.5 text-[10px] font-bold uppercase">
                   Inactivo
                 </span>
               )}
+              </div>
             </div>
             <span className={s.activo ? "" : "opacity-50"}>{formatearDuracion(s.duracion_minutos)}</span>
             <span className={`font-semibold ${s.activo ? "" : "opacity-50"}`}>{formatearPrecio(s.precio)}</span>

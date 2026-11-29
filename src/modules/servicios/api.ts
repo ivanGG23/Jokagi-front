@@ -1,9 +1,10 @@
 import { api, ErrorApi } from "@/shared/api/cliente";
 import { SERVICIOS_MOCK, serviciosDePrueba } from "./mock";
-import type { DatosServicio, Servicio } from "./types";
+import type { DatosServicio, OpcionesImagenServicio, Servicio } from "./types";
+import { validarImagenServicio } from "./imagenes";
 
-// Mientras no exista el backend se trabaja con datos de prueba (mock.ts).
-// Cuando esté listo: NEXT_PUBLIC_USAR_MOCK=false en .env.local y se borra el bloque mock.
+// false conecta servicios e imágenes al backend; true conserva el catálogo de prueba.
+// Los archivos de mocks se mantienen para el trabajo aislado del frontend.
 const USAR_MOCK = process.env.NEXT_PUBLIC_USAR_MOCK !== "false";
 
 // ---------- bloque mock (temporal) ----------
@@ -20,7 +21,7 @@ function validarDuplicado(nombre: string, idActual?: number) {
 /** Catálogo del cliente: solo los servicios activos (GET /api/servicios). */
 export async function listarServiciosActivos(): Promise<Servicio[]> {
   if (USAR_MOCK) return serviciosDePrueba.filter((s) => s.activo);
-  return api<Servicio[]>("/servicios");
+  return api<Servicio[]>("/servicios", { cache: "no-store" });
 }
 
 /** El administrador ve todos los servicios, también los inactivos. */
@@ -29,10 +30,32 @@ export async function listarServicios(): Promise<Servicio[]> {
     await pausa();
     return [...almacen];
   }
-  return api<Servicio[]>("/servicios?incluirInactivos=true");
+  return api<Servicio[]>("/servicios?incluirInactivos=true", { cache: "no-store" });
 }
 
-export async function crearServicio(datos: DatosServicio): Promise<Servicio> {
+function cuerpoServicio(datos: DatosServicio, opciones: OpcionesImagenServicio, creando = false): BodyInit {
+  if (opciones.imagen && opciones.eliminarImagen) throw new ErrorApi("No puedes subir y eliminar una imagen a la vez", 400);
+  if (creando && opciones.eliminarImagen) throw new ErrorApi("Solo se puede eliminar una imagen al editar un servicio", 400);
+  const campos = {
+    nombre_servicio: datos.nombre_servicio,
+    duracion_minutos: datos.duracion_minutos,
+    precio: datos.precio,
+    activo: datos.activo,
+  };
+  if (opciones.imagen) {
+    const error = validarImagenServicio(opciones.imagen);
+    if (error) throw new ErrorApi(error, 400, { imagen: error });
+    if (USAR_MOCK) throw new ErrorApi("La carga de imágenes requiere conectar la API real de servicios.", 400);
+    const formulario = new FormData();
+    for (const [campo, valor] of Object.entries(campos)) formulario.append(campo, String(valor));
+    formulario.append("imagen", opciones.imagen);
+    return formulario;
+  }
+  return JSON.stringify({ ...campos, ...(opciones.eliminarImagen ? { eliminar_imagen: true } : {}) });
+}
+
+export async function crearServicio(datos: DatosServicio, opciones: OpcionesImagenServicio = {}): Promise<Servicio> {
+  const body = cuerpoServicio(datos, opciones, true);
   if (USAR_MOCK) {
     await pausa();
     validarDuplicado(datos.nombre_servicio);
@@ -41,16 +64,18 @@ export async function crearServicio(datos: DatosServicio): Promise<Servicio> {
     almacen = [...almacen, nuevo];
     return nuevo;
   }
-  return api<Servicio>("/servicios", { method: "POST", body: JSON.stringify(datos) });
+  return api<Servicio>("/servicios", { method: "POST", body });
 }
 
-export async function actualizarServicio(id: number, datos: DatosServicio): Promise<Servicio> {
+export async function actualizarServicio(id: number, datos: DatosServicio, opciones: OpcionesImagenServicio = {}): Promise<Servicio> {
+  const body = cuerpoServicio(datos, opciones);
   if (USAR_MOCK) {
     await pausa();
     validarDuplicado(datos.nombre_servicio, id);
-    const actualizado = { ...datos, id_servicio: id };
+    const anterior = almacen.find((s) => s.id_servicio === id);
+    const actualizado = { ...anterior, ...datos, id_servicio: id, ...(opciones.eliminarImagen ? { imagen_url: null } : {}) };
     almacen = almacen.map((s) => (s.id_servicio === id ? actualizado : s));
     return actualizado;
   }
-  return api<Servicio>(`/servicios/${id}`, { method: "PUT", body: JSON.stringify(datos) });
+  return api<Servicio>(`/servicios/${id}`, { method: "PUT", body });
 }

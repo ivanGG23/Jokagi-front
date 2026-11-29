@@ -10,4 +10,4 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 ## Pendientes del proyecto
 
-Consultar `PENDIENTES.md` al trabajar en imágenes o en la landing: la integración con Supabase Storage todavía está pendiente. Los componentes aceptan URLs opcionales y muestran un respaldo visual mientras no hay imágenes.
+Consultar `PENDIENTES.md` al trabajar en imágenes o en la landing. Las imágenes de servicios se conectan a la API del backend mediante `imagen_url` y cargas multipart. Sigue pendiente la imagen principal del salón y la verificación con fotografías reales. Los componentes muestran un respaldo visual cuando falta o falla una imagen.

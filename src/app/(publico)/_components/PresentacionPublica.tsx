@@ -1,26 +1,35 @@
 "use client";
 
-import { useSyncExternalStore, type ReactNode } from "react";
+import { useEffect, useSyncExternalStore, type ReactNode } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { clasesBoton } from "@/shared/ui/Button";
 import { UserRound } from "lucide-react";
 import { obtenerToken } from "@/shared/api/cliente";
-import { EVENTO_SESION } from "@/modules/auth/sesion";
+import { destinoPorRol, EVENTO_SESION, vigenciaDelToken } from "@/modules/auth/sesion";
 
 function suscribirSesion(actualizar: () => void) {
+  let temporizador: ReturnType<typeof setTimeout> | undefined;
+  const revisar = () => {
+    actualizar();
+    clearTimeout(temporizador);
+    const sesion = vigenciaDelToken(leerToken());
+    if (sesion) temporizador = setTimeout(revisar, Math.min(Math.max(sesion.exp * 1000 - Date.now(), 1), 2147483647));
+  };
   const alCambiar = (evento: StorageEvent) => {
-    if (evento.key === "token" || evento.key === null) actualizar();
+    if (evento.key === "token" || evento.key === null) revisar();
   };
   window.addEventListener("storage", alCambiar);
-  window.addEventListener("focus", actualizar);
-  window.addEventListener("pageshow", actualizar);
-  window.addEventListener(EVENTO_SESION, actualizar);
+  window.addEventListener("focus", revisar);
+  window.addEventListener("pageshow", revisar);
+  window.addEventListener(EVENTO_SESION, revisar);
+  revisar();
   return () => {
+    clearTimeout(temporizador);
     window.removeEventListener("storage", alCambiar);
-    window.removeEventListener("focus", actualizar);
-    window.removeEventListener("pageshow", actualizar);
-    window.removeEventListener(EVENTO_SESION, actualizar);
+    window.removeEventListener("focus", revisar);
+    window.removeEventListener("pageshow", revisar);
+    window.removeEventListener(EVENTO_SESION, revisar);
   };
 }
 
@@ -35,11 +44,27 @@ function leerToken() {
 // El servidor no conoce localStorage; espera a leerlo antes de mostrar los enlaces de visitante.
 const tokenDelServidor = () => undefined;
 
+function leerDestinoSesion() {
+  const sesion = vigenciaDelToken(leerToken());
+  return sesion ? destinoPorRol(sesion.rol) : null;
+}
+
 export function PresentacionPublica({ children, footer }: { children: ReactNode; footer: ReactNode }) {
   const ruta = usePathname();
-  const token = useSyncExternalStore(suscribirSesion, leerToken, tokenDelServidor);
-  const visitante = token === null;
+  const router = useRouter();
+  const destino = useSyncExternalStore(suscribirSesion, leerDestinoSesion, tokenDelServidor);
+  const visitante = destino === null;
   const acceso = ruta === "/registro" || ruta === "/login";
+  const redirigir = ruta === "/" && Boolean(destino);
+
+  useEffect(() => {
+    if (ruta === "/" && destino) router.replace(destino);
+  }, [ruta, destino, router]);
+
+  // No muestra la landing hasta conocer la sesión, ni mientras se redirige al usuario.
+  if (ruta === "/" && (destino === undefined || redirigir)) {
+    return <main className="flex min-h-screen items-center justify-center text-sm text-gris" role="status">{redirigir ? "Abriendo tu cuenta…" : "Cargando…"}</main>;
+  }
   return (
     <div className="flex min-h-screen flex-col">
       {acceso ? (

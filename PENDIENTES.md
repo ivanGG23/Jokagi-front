@@ -2,15 +2,19 @@
 
 ## Imágenes y Supabase Storage
 
-- [ ] Implementar Supabase Storage y definir el bucket y sus permisos de acceso.
-- [ ] Subir las fotografías del salón y de los servicios cuando estén disponibles.
-- [ ] Definir con el backend cómo asociar cada imagen a su servicio y entregar sus URLs al frontend (públicas o firmadas según la política elegida).
-- [ ] Conectar la URL del salón y las imágenes de los servicios con la landing. Hoy se reciben como propiedades opcionales y se usa una presentación provisional cuando faltan o fallan.
-- [ ] Verificar permisos, expiración de URLs firmadas, imágenes fallidas y proporciones al integrar el almacenamiento.
+- [x] Conectar las imágenes de servicios que entrega el backend como `imagen_url`.
+- [x] Agregar carga, reemplazo y eliminación de imagen desde el formulario de servicios del administrador.
+- [x] Validar JPEG, PNG y WebP de hasta 5 MiB en la interfaz; el backend valida el contenido real.
+- [x] Mostrar las imágenes en catálogo, destacados de la landing y tabla administrativa, con respaldo cuando faltan o fallan.
+- [x] Consultar el mismo catálogo en la landing y el agendamiento, conservando los mocks existentes.
+- [ ] Probar con un administrador real la carga, reemplazo y eliminación en Supabase y verificar lectura pública. Las comprobaciones de desarrollo usan respuestas simuladas; no suben ni borran imágenes reales.
+- [ ] Definir el endpoint y almacenamiento de la fotografía principal del salón y conectarla a la landing. Sigue usando una presentación provisional.
 
-Puntos de integración: `src/modules/inicio/contenido.ts`, `src/modules/inicio/ui/PresentacionInicio.tsx`, `src/modules/servicios/ui/TarjetaServicioDestacado.tsx` y `src/shared/ui/ImagenOpcional.tsx`.
+Contrato actual del backend: bucket público `servicios`; `imagen_path` se conserva solo en el servidor y la API devuelve `imagen_url`. Las cargas se envían en el campo de archivo `imagen`; para quitar una imagen se envía `eliminar_imagen=true` al editar. No se suben y eliminan a la vez. El frontend nunca necesita las claves de Supabase.
 
-El almacenamiento sigue pendiente. No se ha creado ningún bucket ni subido fotografías. Las URLs aún no están conectadas a una API. No se deben introducir credenciales de Supabase en componentes del navegador.
+Para activar los datos reales: `NEXT_PUBLIC_USAR_MOCK=false` y `NEXT_PUBLIC_API_URL=http://localhost:4000/api` en el entorno local, seguido de un reinicio del frontend. El backend debe estar ejecutándose. El modo mock se conserva y no admite subir archivos.
+
+Puntos de integración: `src/modules/servicios/api.ts`, `src/modules/servicios/imagenes.ts`, `src/modules/servicios/ui/SelectorImagenServicio.tsx`, `src/shared/ui/ImagenOpcional.tsx` y `src/modules/inicio/ui/ServiciosDestacados.tsx`.
 
 ## Contenido del establecimiento
 

@@ -31,7 +31,7 @@ export function Modal({ abierto, titulo, subtitulo, onCerrar, children }: Props)
         role="dialog"
         aria-modal="true"
         aria-label={titulo}
-        className="relative w-full max-w-md overflow-hidden rounded-2xl bg-white shadow-2xl"
+        className="relative max-h-[90dvh] w-full max-w-md overflow-y-auto rounded-2xl bg-white shadow-2xl"
       >
         <div className="flex items-start justify-between gap-4 bg-crema px-6 py-5">
           <div>
