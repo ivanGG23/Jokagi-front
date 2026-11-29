@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { clasesBoton } from "@/shared/ui/Button";
 import { UserRound } from "lucide-react";
 import { obtenerToken } from "@/shared/api/cliente";
+import { EVENTO_SESION } from "@/modules/auth/sesion";
 
 function suscribirSesion(actualizar: () => void) {
   const alCambiar = (evento: StorageEvent) => {
@@ -14,10 +15,12 @@ function suscribirSesion(actualizar: () => void) {
   window.addEventListener("storage", alCambiar);
   window.addEventListener("focus", actualizar);
   window.addEventListener("pageshow", actualizar);
+  window.addEventListener(EVENTO_SESION, actualizar);
   return () => {
     window.removeEventListener("storage", alCambiar);
     window.removeEventListener("focus", actualizar);
     window.removeEventListener("pageshow", actualizar);
+    window.removeEventListener(EVENTO_SESION, actualizar);
   };
 }
 
