@@ -1,4 +1,4 @@
-// Validaciones de presentación. El backend deberá validarlas de nuevo al implementar el registro.
+// Validaciones de presentación alineadas con POST /api/auth/registro; el backend vuelve a validarlas.
 export interface DatosRegistro {
   nombre: string;
   correo: string;
@@ -13,10 +13,12 @@ export function validarRegistro(datos: DatosRegistro): ErroresRegistro {
   if (datos.nombre.trim().length < 2) errores.nombre = "Escribe tu nombre completo.";
   else if (datos.nombre.trim().length > 100) errores.nombre = "Usa un máximo de 100 caracteres.";
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(datos.correo.trim())) errores.correo = "Escribe un correo electrónico válido.";
-  else if (datos.correo.trim().length > 254) errores.correo = "El correo es demasiado largo.";
+  else if (datos.correo.trim().length > 150) errores.correo = "Usa un máximo de 150 caracteres.";
   if (!/^\d{10}$/.test(datos.telefono)) errores.telefono = "Escribe los 10 dígitos de tu teléfono.";
   if (datos.password.length < 8 || !/[a-záéíóúüñ]/i.test(datos.password) || !/\d/.test(datos.password)) {
     errores.password = "Usa al menos 8 caracteres, con letras y números.";
+  } else if (new TextEncoder().encode(datos.password).length > 72) {
+    errores.password = "La contraseña no puede superar 72 bytes.";
   }
   if (!datos.confirmar) errores.confirmar = "Confirma tu contraseña.";
   else if (datos.confirmar !== datos.password) errores.confirmar = "Las contraseñas no coinciden.";

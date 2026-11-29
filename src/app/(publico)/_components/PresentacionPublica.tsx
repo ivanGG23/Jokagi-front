@@ -1,13 +1,41 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useSyncExternalStore, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { clasesBoton } from "@/shared/ui/Button";
 import { UserRound } from "lucide-react";
+import { obtenerToken } from "@/shared/api/cliente";
+
+function suscribirSesion(actualizar: () => void) {
+  const alCambiar = (evento: StorageEvent) => {
+    if (evento.key === "token" || evento.key === null) actualizar();
+  };
+  window.addEventListener("storage", alCambiar);
+  window.addEventListener("focus", actualizar);
+  window.addEventListener("pageshow", actualizar);
+  return () => {
+    window.removeEventListener("storage", alCambiar);
+    window.removeEventListener("focus", actualizar);
+    window.removeEventListener("pageshow", actualizar);
+  };
+}
+
+function leerToken() {
+  try {
+    return obtenerToken() || null;
+  } catch {
+    return null;
+  }
+}
+
+// El servidor no conoce localStorage; espera a leerlo antes de mostrar los enlaces de visitante.
+const tokenDelServidor = () => undefined;
 
 export function PresentacionPublica({ children, footer }: { children: ReactNode; footer: ReactNode }) {
   const ruta = usePathname();
+  const token = useSyncExternalStore(suscribirSesion, leerToken, tokenDelServidor);
+  const visitante = token === null;
   const acceso = ruta === "/registro" || ruta === "/login";
   return (
     <div className="flex min-h-screen flex-col">
@@ -32,7 +60,10 @@ export function PresentacionPublica({ children, footer }: { children: ReactNode;
               <Link href="/cliente/mis-citas" className="rounded-full px-3 py-2 hover:bg-crema">Mis citas</Link>
             </nav>
             <div className="flex items-center gap-3">
-              <Link href="/login" className={clasesBoton("blanco", "rounded-full px-4 py-2 text-xs")}>Iniciar sesión</Link>
+              {visitante && <>
+                <Link href="/login" className={clasesBoton("blanco", "rounded-full px-4 py-2 text-xs")}>Iniciar sesión</Link>
+                <Link href="/registro" className={clasesBoton("suave", "rounded-full px-4 py-2 text-xs")}>Crear cuenta</Link>
+              </>}
               <Link href="/cliente/agendar" className={clasesBoton("primario", "rounded-full px-5 py-2 text-xs shadow-sm")}>Agendar cita</Link>
               <Link href="/login" aria-label="Acceder a mi cuenta" className="flex size-8 items-center justify-center rounded-full bg-marino text-white transition hover:bg-primario"><UserRound size={16} aria-hidden /></Link>
             </div>
