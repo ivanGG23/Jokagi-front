@@ -2,6 +2,7 @@
 import { Check, Plus, Sparkles, Timer } from "lucide-react";
 import type { Servicio } from "../types";
 import { formatearHorasMinutos, formatearPrecio } from "@/shared/utils/formato";
+import { ImagenOpcional } from "@/shared/ui/ImagenOpcional";
 
 interface Props {
   servicio: Servicio;
@@ -18,9 +19,8 @@ export function TarjetaServicio({ servicio, elegido, onAlternar }: Props) {
           : "bg-superficie shadow-[0_1px_8px_rgba(15,42,71,0.06)]"
       }`}
     >
-      <span className="flex size-10 items-center justify-center rounded-full bg-celeste text-primario">
-        <Sparkles className="size-5" />
-      </span>
+      <ImagenOpcional src={servicio.imagen_url} alt={servicio.nombre_servicio} className="aspect-[5/3] rounded-xl bg-crema-clara"
+        respaldo={<div className="flex h-full items-center justify-center text-primario"><Sparkles size={30} aria-hidden /></div>} />
 
       <h2 className="mt-4 text-[17px] font-semibold text-marino">{servicio.nombre_servicio}</h2>
 

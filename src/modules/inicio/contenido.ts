@@ -6,7 +6,7 @@ export interface PresentacionServicio {
   imagenUrl?: string | null;
 }
 
-// Pendiente: recibir estas URLs desde la API al integrar Supabase Storage. Ver PENDIENTES.md.
+// Pendiente solo la foto del salón. Las fotos de servicios vienen en imagen_url de GET /api/servicios.
 export const imagenSalon: string | null = null;
 
 export const serviciosDestacados: PresentacionServicio[] = [

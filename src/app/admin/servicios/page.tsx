@@ -1,11 +1,11 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { ErrorApi } from "@/shared/api/cliente";
 import { EncabezadoSeccion } from "@/shared/ui/EncabezadoSeccion";
 import { actualizarServicio, crearServicio, listarServicios } from "@/modules/servicios/api";
 import { filtrarServicios } from "@/modules/servicios/reglas";
-import type { DatosServicio, Servicio } from "@/modules/servicios/types";
+import type { DatosServicio, OpcionesImagenServicio, Servicio } from "@/modules/servicios/types";
 import { BarraServicios } from "@/modules/servicios/ui/BarraServicios";
 import { ModalServicio } from "@/modules/servicios/ui/ModalServicio";
 import { ResumenServicios } from "@/modules/servicios/ui/ResumenServicios";
@@ -21,6 +21,8 @@ export default function PaginaServicios() {
   const [editando, setEditando] = useState<Servicio | "nuevo" | null>(null);
   const [guardando, setGuardando] = useState(false);
   const [errorGuardado, setErrorGuardado] = useState<string | null>(null);
+  const [erroresGuardado, setErroresGuardado] = useState<Record<string, string>>({});
+  const envioEnCurso = useRef(false);
 
   const cargar = useCallback(async () => {
     try {
@@ -41,21 +43,26 @@ export default function PaginaServicios() {
   const cerrarModal = useCallback(() => {
     setEditando(null);
     setErrorGuardado(null);
+    setErroresGuardado({});
   }, []);
 
-  async function guardar(datos: DatosServicio) {
-    if (!editando) return;
+  async function guardar(datos: DatosServicio, opciones: OpcionesImagenServicio) {
+    if (!editando || envioEnCurso.current) return;
+    envioEnCurso.current = true;
     setGuardando(true);
     setErrorGuardado(null);
+    setErroresGuardado({});
     try {
-      if (editando === "nuevo") await crearServicio(datos);
-      else await actualizarServicio(editando.id_servicio, datos);
+      if (editando === "nuevo") await crearServicio(datos, opciones);
+      else await actualizarServicio(editando.id_servicio, datos, opciones);
       cerrarModal();
       await cargar();
     } catch (e) {
       setErrorGuardado(mensaje(e, "No se pudo guardar el servicio"));
+      if (e instanceof ErrorApi) setErroresGuardado(e.errores ?? {});
     } finally {
       setGuardando(false);
+      envioEnCurso.current = false;
     }
   }
 
@@ -83,6 +90,7 @@ export default function PaginaServicios() {
         servicio={editando === "nuevo" ? null : editando}
         guardando={guardando}
         errorServidor={errorGuardado}
+        erroresServidor={erroresGuardado}
         onGuardar={guardar}
         onCerrar={cerrarModal}
       />

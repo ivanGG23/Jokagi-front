@@ -20,13 +20,17 @@ export function obtenerToken(): string | null {
 /** fetch base: agrega la URL del backend y el token, y convierte los errores en ErrorApi. */
 export async function api<T>(ruta: string, opciones: RequestInit = {}): Promise<T> {
   const token = obtenerToken();
+  const headers = new Headers(opciones.headers);
+  if (opciones.body instanceof FormData) {
+    // El navegador debe generar Content-Type con el boundary del archivo.
+    headers.delete("Content-Type");
+  } else if (!headers.has("Content-Type")) {
+    headers.set("Content-Type", "application/json");
+  }
+  if (token && !headers.has("Authorization")) headers.set("Authorization", `Bearer ${token}`);
   const respuesta = await fetch(`${API_URL}${ruta}`, {
     ...opciones,
-    headers: {
-      "Content-Type": "application/json",
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      ...opciones.headers,
-    },
+    headers,
   });
 
   const cuerpo = await respuesta.json().catch(() => null);
