@@ -1,8 +1,5 @@
-import { AgendaVista } from "@/modules/citas/ui/agenda/AgendaVista";
+import { MiAgenda } from "@/modules/citas/ui/agenda/MiAgenda";
 import { EncabezadoSeccion } from "@/shared/ui/EncabezadoSeccion";
-// TODO backend: reemplazar por la estilista de la sesión, GET /api/disponibilidad?estilista=<id>
-//   y GET /api/citas?estilista=<id>
-import { misBloquesDePrueba, misCitasDePrueba } from "@/modules/disponibilidad/mock";
 
 export default function PaginaMiAgenda() {
   return (
@@ -12,7 +9,8 @@ export default function PaginaMiAgenda() {
         titulo="Mi agenda"
         descripcion="Tus citas del día y los huecos libres de tu jornada."
       />
-      <AgendaVista bloques={misBloquesDePrueba} citasIniciales={misCitasDePrueba} />
+      {/* La agenda se pide desde el navegador con el token de la estilista (GET /api/citas y /api/disponibilidad) */}
+      <MiAgenda />
     </>
   );
 }
