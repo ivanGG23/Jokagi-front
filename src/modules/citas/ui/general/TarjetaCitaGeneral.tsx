@@ -11,7 +11,13 @@ const fondos: Record<EstadoCita, string> = {
   cancelada: "bg-peligro-suave/40",
 };
 
-export function TarjetaCitaGeneral({ cita }: { cita: CitaAgenda }) {
+interface Props {
+  cita: CitaAgenda;
+  /** Si se pasa, las citas pendientes y confirmadas muestran el botón Cancelar. */
+  onCancelar?: (cita: CitaAgenda) => void;
+}
+
+export function TarjetaCitaGeneral({ cita, onCancelar }: Props) {
   const servicios = cita.servicios.map((s) => s.nombre_servicio).join(" + ");
   const { precio } = totalesDeServicios(cita.servicios);
 
@@ -28,9 +34,21 @@ export function TarjetaCitaGeneral({ cita }: { cita: CitaAgenda }) {
         <Scissors size={12} className="shrink-0" />
         <span className="truncate">{servicios}</span>
       </p>
-      <p className={`mt-auto text-sm font-extrabold ${cita.estado === "cancelada" ? "line-through" : ""}`}>
-        {formatearPrecio(precio)}
-      </p>
+      <div className="mt-auto flex items-end justify-between gap-2">
+        <p className={`text-sm font-extrabold ${cita.estado === "cancelada" ? "line-through" : ""}`}>
+          {formatearPrecio(precio)}
+        </p>
+        {onCancelar && (cita.estado === "pendiente" || cita.estado === "confirmada") && (
+          <button
+            type="button"
+            onClick={() => onCancelar(cita)}
+            aria-label={`Cancelar la cita de ${cita.cliente.nombre}`}
+            className="text-xs font-semibold text-peligro hover:underline"
+          >
+            Cancelar
+          </button>
+        )}
+      </div>
     </article>
   );
 }
