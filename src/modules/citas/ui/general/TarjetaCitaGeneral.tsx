@@ -34,3 +34,28 @@ export function TarjetaCitaGeneral({ cita }: { cita: CitaAgenda }) {
     </article>
   );
 }
+
+interface Props {
+  cita: CitaAgenda;
+  /** Si se pasa, las citas pendientes y confirmadas muestran el botón Cancelar. */
+  onCancelar?: (cita: CitaAgenda) => void;
+}
+
+export function TarjetaCitaGeneral({ cita, onCancelar }: Props) {
+
+
+      <div className="mt-auto flex items-end justify-between gap-2">
+        <p className={`text-sm font-extrabold ${cita.estado === "cancelada" ? "line-through" : ""}`}>
+          {formatearPrecio(precio)}
+        </p>
+        {onCancelar && (cita.estado === "pendiente" || cita.estado === "confirmada") && (
+          <button
+            type="button"
+            onClick={() => onCancelar(cita)}
+            aria-label={`Cancelar la cita de ${cita.cliente.nombre}`}
+            className="text-xs font-semibold text-peligro hover:underline"
+          >
+            Cancelar
+          </button>
+        )}
+      </div>

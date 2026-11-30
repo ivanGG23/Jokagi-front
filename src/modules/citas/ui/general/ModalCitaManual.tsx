@@ -7,12 +7,14 @@ import { Button } from "@/shared/ui/Button";
 import { Modal } from "@/shared/ui/Modal";
 import { fechaATexto, formatearDuracion, formatearHora, formatearPrecio } from "@/shared/utils/formato";
 import { horariosLibres } from "../../reglas";
-import type { CitaDetalle, Estilista } from "../../types";
+import type { CitaDetalle, Estilista, ClienteCita } from "../../types";
+import { ErrorApi } from "@/shared/api/cliente";
 
 export interface DatosCitaManual {
   servicio: Servicio;
   estilista: Estilista;
-  bloque: BloqueDisponibilidad; // trae la fecha y la hora
+  bloque: BloqueDisponibilidad;
+  cliente: ClienteCita;
 }
 
 interface Props {
@@ -20,8 +22,9 @@ interface Props {
   estilistas: Estilista[];
   bloques: BloqueDisponibilidad[];
   citas: CitaDetalle[];
+  clientes: ClienteCita[];
   fechaSugerida: string;
-  onGuardar: (datos: DatosCitaManual) => void;
+  (datos: DatosCitaManual) => Promise<void>;
   onCerrar: () => void;
 }
 
@@ -32,6 +35,9 @@ export function ModalCitaManual({ abierto, ...props }: Props & { abierto: boolea
   return (
     <Modal abierto={abierto} titulo="Nueva cita manual" subtitulo="Agenda general" onCerrar={props.onCerrar}>
       <Formulario {...props} />
+      const [idCliente, setIdCliente] = useState("");
+      const [guardando, setGuardando] = useState(false);
+      const cliente = clientes.find((c) => String(c.id_usuario) === idCliente);
     </Modal>
   );
 }
@@ -58,13 +64,21 @@ function Formulario({ servicios, estilistas, bloques, citas, fechaSugerida, onGu
   // Si cambian los otros campos y el horario ya no sirve, deja de estar elegido.
   const bloque = libres.find((b) => String(b.id_disponibilidad) === idBloque);
 
-  const guardar = (e: FormEvent) => {
+  const guardar = async (e: FormEvent) => {
     e.preventDefault();
-    if (!servicio || !estilista || !fecha || !bloque) {
-      setError("Completa servicio, estilista, fecha y hora.");
+    if (!cliente || !servicio || !estilista || !fecha || !bloque) {
+      setError("Completa cliente, servicio, estilista, fecha y hora.");
       return;
     }
-    onGuardar({ servicio, estilista, bloque });
+    setGuardando(true);
+    setError("");
+    try {
+      await onGuardar({ servicio, estilista, bloque, cliente });
+    } catch (e) {
+      setError(e instanceof ErrorApi ? e.message : "No se pudo agendar la cita. Inténtalo de nuevo.");
+    } finally {
+      setGuardando(false);
+    }
   };
 
   return (

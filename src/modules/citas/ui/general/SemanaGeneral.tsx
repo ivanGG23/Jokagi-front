@@ -49,3 +49,17 @@ export function SemanaGeneral({ dias, citas, onElegirDia }: Props) {
     </div>
   );
 }
+
+<div className="flex items-center justify-between gap-2">
+  <EtiquetaEstado estado={c.estado} />
+  {onCancelar && (c.estado === "pendiente" || c.estado === "confirmada") && (
+    <button
+      type="button"
+      onClick={() => onCancelar(c)}
+      aria-label={`Cancelar la cita de ${c.cliente.nombre}`}
+      className="font-semibold text-peligro hover:underline"
+    >
+      Cancelar
+    </button>
+  )}
+</div>

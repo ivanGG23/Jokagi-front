@@ -8,17 +8,19 @@ import { Button } from "@/shared/ui/Button";
 import { EncabezadoSeccion } from "@/shared/ui/EncabezadoSeccion";
 import { fechaATexto, fechaDesdeTexto, formatearDiaMes, formatearFechaLarga } from "@/shared/utils/formato";
 import { citasDelDia } from "../../reglas";
-import type { CitaAgenda, Estilista, EstadoCita } from "../../types";
+import type { CitaAgenda, ClienteCita, Estilista, EstadoCita } from "../../types";
 import { CalendarioGeneral } from "./CalendarioGeneral";
 import { ModalCitaManual, type DatosCitaManual } from "./ModalCitaManual";
 import { PanelDisponibilidad } from "./PanelDisponibilidad";
 import { SemanaGeneral } from "./SemanaGeneral";
+import { ModalCancelarCita } from "./ModalCancelarCita";
 
 interface Props {
   estilistas: Estilista[];
   bloques: BloqueDisponibilidad[];
   citas: CitaAgenda[];
   servicios: Servicio[];
+  clientes: ClienteCita[];
   fechaInicial: string;
 }
 
@@ -50,7 +52,6 @@ export function AgendaGeneral({ estilistas, bloques, citas: citasIniciales, serv
   const [idEstilista, setIdEstilista] = useState("todos");
   const [estado, setEstado] = useState<EstadoCita | "todos">("todos");
   const [verPanel, setVerPanel] = useState(true);
-  const [citas, setCitas] = useState(citasIniciales);
   const [modalAbierto, setModalAbierto] = useState(false);
 
   const bloquesHoy = bloques.filter((b) => b.fecha === fecha);
@@ -66,24 +67,10 @@ export function AgendaGeneral({ estilistas, bloques, citas: citasIniciales, serv
   const esDia = vista === "dia";
   const salto = esDia ? 1 : 7; // las flechas avanzan un día o una semana
 
-    const agendar = ({ servicio, estilista, bloque }: DatosCitaManual) => {
-    // TODO backend: POST /api/citas
-    const id = Math.max(0, ...citas.map((c) => c.id_cita)) + 1;
-    setCitas((actuales) => [
-      ...actuales,
-      {
-        id_cita: id,
-        estado: "pendiente",
-        fecha_creacion: fechaATexto(new Date()),
-        bloque: { ...bloque, estado: "reservado" },
-        estilista,
-        servicios: [servicio],
-        // El formulario todavía no pide cliente.
-        cliente: { id_usuario: 0, nombre: "Cliente por asignar", telefono: "" },
-      },
-    ]);
+    const agendar = async (datos: DatosCitaManual) => {
+    await onAgendar(datos); // si falla, el modal muestra el mensaje y sigue abierto
     // Muestra el día de la cita nueva, sin filtros que la oculten.
-    setFecha(bloque.fecha);
+    setFecha(datos.bloque.fecha);
     setVista("dia");
     setIdEstilista("todos");
     setEstado("todos");
@@ -103,6 +90,7 @@ export function AgendaGeneral({ estilistas, bloques, citas: citasIniciales, serv
       </EncabezadoSeccion>
 
       <ModalCitaManual
+        clientes={clientes}
         abierto={modalAbierto}
         servicios={servicios.filter((s) => s.activo)}
         estilistas={estilistas}
@@ -111,6 +99,7 @@ export function AgendaGeneral({ estilistas, bloques, citas: citasIniciales, serv
         fechaSugerida={fecha}
         onGuardar={agendar}
         onCerrar={() => setModalAbierto(false)}
+        ModalCancelarCita cita={citaACancelar} onConfirmar={onCancelar} onCerrar={() => setCitaACancelar(null)}
       />
       <div className="mb-4 flex flex-wrap items-center gap-3 rounded-2xl bg-superficie p-3 shadow-sm">
         <div className={control}>
@@ -180,13 +169,16 @@ export function AgendaGeneral({ estilistas, bloques, citas: citasIniciales, serv
               bloques={bloquesVisibles}
               citas={citasVisibles}
               fecha={fecha}
+              onCancelar={setCitaACancelar}
               mostrarLibres={estado === "todos"}
+              
             />
           )}
           {verPanel && <PanelDisponibilidad estilistas={estilistas} bloques={bloquesHoy} citas={citasHoy} />}
         </div>
       ) : (
         <SemanaGeneral
+          onCancelar={setCitaACancelar}
           dias={semana}
           citas={citasSemana}
           onElegirDia={(dia) => {
