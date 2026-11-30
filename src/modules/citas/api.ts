@@ -2,8 +2,8 @@
 // Con NEXT_PUBLIC_USAR_MOCK distinto de "false" se usan los datos de prueba (mock.ts).
 import type { BloqueDisponibilidad } from "@/modules/disponibilidad/types";
 import { api } from "@/shared/api/cliente";
-import { bloquesDePrueba, estilistasDePrueba } from "./mock";
-import type { Estilista, SeleccionCita } from "./types";
+import { bloquesDePrueba, citasDePrueba, estilistasDePrueba } from "./mock";
+import type { CitaDetalle, EstadoCita, Estilista, SeleccionCita } from "./types";
 
 const USAR_MOCK = process.env.NEXT_PUBLIC_USAR_MOCK !== "false";
 
@@ -31,4 +31,22 @@ export async function agendarCita(sel: SeleccionCita): Promise<RespuestaAgendar>
     method: "POST",
     body: JSON.stringify({ id_disponibilidad: sel.idDisponibilidad, servicios: sel.servicios }),
   });
+}
+
+/** GET /api/citas/mias  ·  las citas del cliente con sesión (el id sale del token) */
+export async function listarMisCitas(): Promise<CitaDetalle[]> {
+  if (USAR_MOCK) return citasDePrueba;
+  return api<CitaDetalle[]>("/citas/mias");
+}
+
+export interface RespuestaCambioEstado {
+  mensaje: string;
+  id_cita: number;
+  estado: EstadoCita;
+}
+
+/** PATCH /api/citas/:id con { estado: "cancelada" }  ·  el backend libera el horario */
+export async function cancelarCita(idCita: number): Promise<RespuestaCambioEstado> {
+  if (USAR_MOCK) return { mensaje: "Cita cancelada (prueba)", id_cita: idCita, estado: "cancelada" };
+  return api<RespuestaCambioEstado>(`/citas/${idCita}`, { method: "PATCH", body: JSON.stringify({ estado: "cancelada" }) });
 }
