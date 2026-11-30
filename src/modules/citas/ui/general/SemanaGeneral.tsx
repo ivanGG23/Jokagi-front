@@ -7,9 +7,10 @@ interface Props {
   dias: string[]; // de lunes a domingo, "AAAA-MM-DD"
   citas: CitaAgenda[]; // ya filtradas por estilista y estado
   onElegirDia: (fecha: string) => void;
+  onCancelar?: (cita: CitaAgenda) => void;
 }
 
-export function SemanaGeneral({ dias, citas, onElegirDia }: Props) {
+export function SemanaGeneral({ dias, citas, onElegirDia, onCancelar }: Props) {
   return (
     <div className="overflow-x-auto rounded-2xl bg-superficie shadow-sm">
       <div className="grid min-w-max grid-cols-[repeat(7,minmax(10rem,1fr))]">
@@ -38,7 +39,19 @@ export function SemanaGeneral({ dias, citas, onElegirDia }: Props) {
                     </p>
                     <p className="truncate text-sm font-bold" title={c.cliente.nombre}>{c.cliente.nombre}</p>
                     <p className="mb-1.5 truncate text-gris">{c.estilista.nombre}</p>
-                    <EtiquetaEstado estado={c.estado} />
+                    <div className="flex items-center justify-between gap-2">
+                      <EtiquetaEstado estado={c.estado} />
+                      {onCancelar && (c.estado === "pendiente" || c.estado === "confirmada") && (
+                        <button
+                          type="button"
+                          onClick={() => onCancelar(c)}
+                          aria-label={`Cancelar la cita de ${c.cliente.nombre}`}
+                          className="font-semibold text-peligro hover:underline"
+                        >
+                          Cancelar
+                        </button>
+                      )}
+                    </div>
                   </li>
                 ))}
               </ul>
@@ -49,17 +62,3 @@ export function SemanaGeneral({ dias, citas, onElegirDia }: Props) {
     </div>
   );
 }
-
-<div className="flex items-center justify-between gap-2">
-  <EtiquetaEstado estado={c.estado} />
-  {onCancelar && (c.estado === "pendiente" || c.estado === "confirmada") && (
-    <button
-      type="button"
-      onClick={() => onCancelar(c)}
-      aria-label={`Cancelar la cita de ${c.cliente.nombre}`}
-      className="font-semibold text-peligro hover:underline"
-    >
-      Cancelar
-    </button>
-  )}
-</div>

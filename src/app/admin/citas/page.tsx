@@ -3,7 +3,7 @@
 // vive en el navegador (localStorage) y el servidor de Next no puede leerlo.
 import { Store, UserRound } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
-import { agendarCitaAdmin, cancelarCita, cargarAgendaGeneral, type DatosAgendaGeneral } from "@/modules/citas/api";
+import { agendarCitaAdmin, cancelarCitaGeneral, cargarAgendaGeneral, type DatosAgendaGeneral } from "@/modules/citas/api";
 import type { CitaAgenda, ClienteCita } from "@/modules/citas/types";
 import { AgendaGeneral } from "@/modules/citas/ui/general/AgendaGeneral";
 import type { DatosCitaManual } from "@/modules/citas/ui/general/ModalCitaManual";
@@ -63,7 +63,7 @@ export default function PaginaAgendaGeneral() {
 
   async function cancelar(cita: CitaAgenda) {
     try {
-      await cancelarCita(cita.id_cita);
+      await cancelarCitaGeneral(cita.id_cita);
     } finally {
       await recargar().catch(() => undefined);
     }
