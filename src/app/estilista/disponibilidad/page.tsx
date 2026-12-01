@@ -1,7 +1,5 @@
-import { DisponibilidadVista } from "@/modules/disponibilidad/ui/DisponibilidadVista";
+import { MiDisponibilidad } from "@/modules/disponibilidad/ui/MiDisponibilidad";
 import { EncabezadoSeccion } from "@/shared/ui/EncabezadoSeccion";
-// TODO backend: reemplazar por la estilista de la sesión y GET /api/disponibilidad?estilista=<id>
-import { estilistaActual, misBloquesDePrueba } from "@/modules/disponibilidad/mock";
 
 export default function PaginaMiDisponibilidad() {
   return (
@@ -11,7 +9,8 @@ export default function PaginaMiDisponibilidad() {
         titulo="Mi disponibilidad"
         descripcion="Los horarios en los que los clientes pueden agendar contigo. Solo puedes cambiar los que siguen libres."
       />
-      <DisponibilidadVista idEstilista={estilistaActual.id_estilista} bloquesIniciales={misBloquesDePrueba} />
+      {/* Los bloques se piden desde el navegador con el token de la estilista (GET, POST y DELETE /api/disponibilidad) */}
+      <MiDisponibilidad />
     </>
   );
 }
