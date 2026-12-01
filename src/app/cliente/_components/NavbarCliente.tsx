@@ -1,10 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
-import { usePathname, useRouter } from "next/navigation";
-import { Button } from "@/shared/ui/Button";
-import { cerrarSesion } from "@/modules/auth/sesion";
+import { usePathname } from "next/navigation";
+import { MenuCuenta } from "@/modules/auth/ui/MenuCuenta";
 
 const ENLACES = [
   { href: "/cliente/servicios", texto: "Servicios" },
@@ -15,19 +13,6 @@ const ENLACES = [
 /** Menú exclusivo del cliente: sin "Iniciar sesión" y sin footer. */
 export function NavbarCliente() {
   const ruta = usePathname();
-  const router = useRouter();
-  const [error, setError] = useState<string | null>(null);
-
-  function salir() {
-    setError(null);
-    try {
-      cerrarSesion();
-      router.replace("/");
-      router.refresh();
-    } catch (error) {
-      setError(error instanceof Error ? error.message : "No se pudo cerrar la sesión. Inténtalo de nuevo.");
-    }
-  }
 
   return (
     <header className="flex items-center justify-between border-b border-marino/10 px-6 py-4">
@@ -47,10 +32,7 @@ export function NavbarCliente() {
           </Link>
         ))}
       </nav>
-      <div className="flex flex-col items-end gap-2">
-        <Button variante="suave" onClick={salir}>Cerrar sesión</Button>
-        {error && <p role="alert" className="max-w-xs text-right text-xs text-peligro">{error}</p>}
-      </div>
+      <MenuCuenta />
     </header>
   );
 }
