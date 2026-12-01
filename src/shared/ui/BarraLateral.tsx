@@ -13,14 +13,15 @@ export interface EnlaceMenu {
 interface Props {
   seccion: string; // rótulo sobre los enlaces, ej. "Administración"
   enlaces: EnlaceMenu[];
+  pie?: ReactNode; // parte de abajo, ej. el usuario con sesión y "Cerrar sesión"
 }
 
 /** Menú lateral común. Cada rol define sus enlaces en app/<rol>/_components/. */
-export function BarraLateral({ seccion, enlaces }: Props) {
+export function BarraLateral({ seccion, enlaces, pie }: Props) {
   const ruta = usePathname();
 
   return (
-    <aside className="flex w-60 shrink-0 flex-col bg-marino px-3 py-5 text-white">
+    <aside className="sticky top-0 flex h-screen w-60 shrink-0 flex-col self-start overflow-y-auto bg-marino px-3 py-5 text-white">
       <div className="mb-8 flex items-center gap-2 px-3">
         <span className="text-lg font-extrabold tracking-tight">JOKAGI</span>
         <span className="rounded-full bg-white/15 px-2 py-0.5 text-[10px] font-semibold">Studio Panel</span>
@@ -45,8 +46,7 @@ export function BarraLateral({ seccion, enlaces }: Props) {
         </ul>
       </nav>
 
-      {/* TODO: nombre del usuario y botón de cerrar sesión cuando exista el login */}
-      <p className="border-t border-white/10 px-3 pt-4 text-xs text-white/60">Sesión pendiente de conectar</p>
+      {pie && <div className="border-t border-white/10 pt-4">{pie}</div>}
     </aside>
   );
 }
