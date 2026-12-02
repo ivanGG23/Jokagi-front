@@ -14,9 +14,10 @@ interface Props {
   citas: CitaAgenda[]; // solo las del día
   fecha: string;
   mostrarLibres: boolean;
+  onCancelar?: (cita: CitaAgenda) => void;
 }
 
-export function CalendarioGeneral({ estilistas, bloques, citas, fecha, mostrarLibres }: Props) {
+export function CalendarioGeneral({ estilistas, bloques, citas, fecha, mostrarLibres, onCancelar }: Props) {
   const primera = Math.floor(Math.min(...bloques.map((b) => horaAMinutos(b.hora_inicio))) / 60);
   const ultima = Math.ceil(Math.max(...bloques.map((b) => horaAMinutos(b.hora_fin))) / 60);
   const horas = Array.from({ length: ultima - primera }, (_, i) => primera + i);
@@ -76,7 +77,7 @@ export function CalendarioGeneral({ estilistas, bloques, citas, fecha, mostrarLi
                   return (
                     <div key={r.bloque.id_disponibilidad} className="absolute inset-x-1.5" style={posicion(r.bloque.hora_inicio, r.bloque.hora_fin)}>
                       {cita ? (
-                        <TarjetaCitaGeneral cita={cita} />
+                        <TarjetaCitaGeneral cita={cita} onCancelar={onCancelar} />
                       ) : (
                         <p className="flex h-full flex-col items-center justify-center rounded-xl border-2 border-dashed border-borde text-xs font-semibold text-gris">
                           Disponible

@@ -1,9 +1,11 @@
 "use client";
 // Pantalla "Mi agenda": guarda el día que se está viendo y las citas.
 import { useState } from "react";
-import { CheckCircle2 } from "lucide-react";
+import { CheckCircle2, CircleAlert } from "lucide-react";
 import type { BloqueDisponibilidad } from "@/modules/disponibilidad/types";
+import { ErrorApi } from "@/shared/api/cliente";
 import { fechaATexto, fechaDesdeTexto } from "@/shared/utils/formato";
+import { cambiarEstadoCita } from "../../api";
 import { agendaDelDia, citasDelDia, proximoDiaConHorarios, resumenDia, siguienteEstado } from "../../reglas";
 import type { CitaAgenda } from "../../types";
 import { ListaDia } from "./ListaDia";
@@ -27,7 +29,7 @@ export function AgendaVista({ bloques, citasIniciales }: Props) {
   // Abre en hoy, o en el próximo día que tenga horarios
   const [fecha, setFecha] = useState(() => proximoDiaConHorarios(bloques, hoy) ?? hoy);
   const [citas, setCitas] = useState(citasIniciales);
-  const [aviso, setAviso] = useState<string | null>(null);
+  const [aviso, setAviso] = useState<{ texto: string; tipo: "ok" | "error" } | null>(null);
 
   const { renglones, canceladas } = agendaDelDia(bloques, citas, fecha);
 
@@ -36,12 +38,16 @@ export function AgendaVista({ bloques, citasIniciales }: Props) {
     setAviso(null);
   };
 
-  const avanzar = (cita: CitaAgenda) => {
+  const avanzar = async (cita: CitaAgenda) => {
     const nuevo = siguienteEstado(cita.estado);
-    if (!nuevo) return;
-    // TODO backend: PATCH /api/citas/:id con { estado: nuevo }
-    setCitas((actuales) => actuales.map((c) => (c.id_cita === cita.id_cita ? { ...c, estado: nuevo } : c)));
-    setAviso(`La cita de ${cita.cliente.nombre} quedó ${nuevo}.`);
+    if (nuevo !== "confirmada" && nuevo !== "completada") return;
+    try {
+      await cambiarEstadoCita(cita.id_cita, nuevo); // PATCH /api/citas/:id
+      setCitas((actuales) => actuales.map((c) => (c.id_cita === cita.id_cita ? { ...c, estado: nuevo } : c)));
+      setAviso({ tipo: "ok", texto: `La cita de ${cita.cliente.nombre} quedó ${nuevo}.` });
+    } catch (e) {
+      setAviso({ tipo: "error", texto: e instanceof ErrorApi ? e.message : "No se pudo actualizar la cita. Inténtalo de nuevo." });
+    }
   };
 
   return (
@@ -50,8 +56,14 @@ export function AgendaVista({ bloques, citasIniciales }: Props) {
       <ResumenAgenda {...resumenDia(citasDelDia(citas, fecha))} />
 
       {aviso && (
-        <p role="status" className="mb-4 flex items-center gap-2 rounded-xl bg-seleccion px-4 py-3 text-sm font-semibold text-primario">
-          <CheckCircle2 className="size-4 shrink-0" /> {aviso}
+        <p
+          role={aviso.tipo === "error" ? "alert" : "status"}
+          className={`mb-4 flex items-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold ${
+            aviso.tipo === "error" ? "bg-peligro-suave text-peligro-texto" : "bg-seleccion text-primario"
+          }`}
+        >
+          {aviso.tipo === "error" ? <CircleAlert className="size-4 shrink-0" /> : <CheckCircle2 className="size-4 shrink-0" />}
+          {aviso.texto}
         </p>
       )}
 

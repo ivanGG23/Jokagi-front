@@ -4,7 +4,7 @@ import type { RespuestaLogin } from "./api";
 export const EVENTO_SESION = "jokagi:sesion";
 
 const DESTINOS: Record<Rol, string> = {
-  cliente: "/cliente/mis-citas",
+  cliente: "/cliente/servicios",
   estilista: "/estilista/agenda",
   administrador: "/admin/citas",
 };
