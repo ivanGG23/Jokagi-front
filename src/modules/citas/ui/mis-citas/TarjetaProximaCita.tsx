@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
-import Link from "next/link";
-import { CalendarDays, CalendarX2, Clock, MapPin, ReceiptText, Sparkles } from "lucide-react";
+import { CalendarDays, CalendarX2, Clock, MapPin, Sparkles } from "lucide-react";
 import { Avatar } from "@/shared/ui/Avatar";
+import { DIRECCION_JOKAGI } from "@/shared/utils/contacto";
 import { formatearFechaLarga, formatearHora, formatearPrecio } from "@/shared/utils/formato";
 import { codigoCita, totalesDeServicios } from "../../reglas";
 import type { CitaDetalle } from "../../types";
@@ -35,7 +35,7 @@ export function TarjetaProximaCita({ cita, onCancelar, children }: Props) {
           <EtiquetaEstado estado={cita.estado} variante="destacada" />
           <p className="flex items-center gap-1.5 text-[13px] text-marino">
             <MapPin className="size-4" />
-            Colonia Roma Norte, CDMX
+            {DIRECCION_JOKAGI}
           </p>
         </div>
 
@@ -82,13 +82,6 @@ export function TarjetaProximaCita({ cita, onCancelar, children }: Props) {
 
         {/* Acciones */}
         <div className="mt-7 flex flex-wrap items-center justify-between gap-3">
-          <Link
-            href={`/cliente/mis-citas/${cita.id_cita}`}
-            className="inline-flex h-11 items-center gap-2 rounded-full bg-piedra px-6 text-[15px] font-semibold text-marino transition hover:bg-borde"
-          >
-            <ReceiptText className="size-4" />
-            Ver detalle completo
-          </Link>
           <button
             type="button"
             onClick={onCancelar}

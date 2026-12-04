@@ -1,7 +1,6 @@
-import { CalendarX, UserRoundCog } from "lucide-react";
+import { UserRoundCog } from "lucide-react";
 import type { BloqueDisponibilidad } from "@/modules/disponibilidad/types";
 import { Avatar } from "@/shared/ui/Avatar";
-import { Button } from "@/shared/ui/Button";
 import { formatearHora, horaAMinutos } from "@/shared/utils/formato";
 import { turnoDelDia } from "../../reglas";
 import type { CitaAgenda, Estilista } from "../../types";
@@ -54,14 +53,6 @@ export function PanelDisponibilidad({ estilistas, bloques, citas }: Props) {
           );
         })}
       </ul>
-
-      <div className="mt-3 flex items-center justify-between gap-2 rounded-xl bg-crema p-2.5">
-        <p className="flex items-center gap-2 text-xs font-bold">
-          <CalendarX size={14} /> Bloquear horario
-        </p>
-        {/* TODO: abrir la configuración de bloqueos */}
-        <Button variante="blanco">Configurar</Button>
-      </div>
     </aside>
   );
 }

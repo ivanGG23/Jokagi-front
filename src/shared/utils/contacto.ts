@@ -1,4 +1,5 @@
 // Datos de contacto de JOKAGI usados en varias pantallas.
+export const DIRECCION_JOKAGI = "Calle Central Norte, Suchiapa, Chiapas";
 
 /**
  * Número de WhatsApp del estudio en formato internacional, sin "+" ni espacios

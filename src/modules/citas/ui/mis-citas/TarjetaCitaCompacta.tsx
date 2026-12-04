@@ -1,5 +1,4 @@
 import type { ReactNode } from "react";
-import Link from "next/link";
 import { CalendarDays, Clock } from "lucide-react";
 import { formatearFechaLarga, formatearHora } from "@/shared/utils/formato";
 import { codigoCita } from "../../reglas";
@@ -35,9 +34,6 @@ export function TarjetaCitaCompacta({ cita, onCancelar, children }: Props) {
       <p className="mt-2 text-[15px] text-gris">{servicios.map((s) => s.nombre_servicio).join(" + ")}</p>
 
       <div className="mt-4 flex items-center justify-between gap-3">
-        <Link href={`/cliente/mis-citas/${cita.id_cita}`} className="text-sm font-semibold text-primario hover:underline">
-          Ver detalle
-        </Link>
         <button type="button" onClick={onCancelar} className="text-sm font-semibold text-peligro-texto hover:underline">
           Cancelar cita
         </button>

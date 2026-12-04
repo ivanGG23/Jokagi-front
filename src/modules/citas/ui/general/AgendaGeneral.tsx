@@ -6,6 +6,7 @@ import type { BloqueDisponibilidad } from "@/modules/disponibilidad/types";
 import type { Servicio } from "@/modules/servicios/types";
 import { Button } from "@/shared/ui/Button";
 import { EncabezadoSeccion } from "@/shared/ui/EncabezadoSeccion";
+import { DIRECCION_JOKAGI } from "@/shared/utils/contacto";
 import { fechaATexto, fechaDesdeTexto, formatearDiaMes, formatearFechaLarga } from "@/shared/utils/formato";
 import { citasDelDia } from "../../reglas";
 import type { CitaAgenda, ClienteCita, Estilista, EstadoCita } from "../../types";
@@ -87,7 +88,7 @@ export function AgendaGeneral({ estilistas, bloques, citas, servicios, clientes,
       <EncabezadoSeccion
         etiqueta="Centro de operaciones"
         titulo="Agenda general del salón"
-        descripcion="Control centralizado de citas y disponibilidad de todos los estilistas en Roma Norte."
+        descripcion={`Control centralizado de citas y disponibilidad de todos los estilistas en ${DIRECCION_JOKAGI}.`}
       >
         <Button variante="oscuro" onClick={() => setModalAbierto(true)}>
           <Plus size={16} /> Nueva cita manual
