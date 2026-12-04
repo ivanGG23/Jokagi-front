@@ -3,6 +3,7 @@ import type { BloqueDisponibilidad } from "@/modules/disponibilidad/types";
 import type { Servicio } from "@/modules/servicios/types";
 import { Avatar } from "@/shared/ui/Avatar";
 import { Button } from "@/shared/ui/Button";
+import { DIRECCION_JOKAGI } from "@/shared/utils/contacto";
 import { formatearFechaLarga, formatearHora, formatearHorasMinutos, formatearPrecio } from "@/shared/utils/formato";
 import type { Estilista } from "../../types";
 
@@ -122,7 +123,7 @@ export function ResumenCita({
       </p>
       <p className="mt-4 flex items-center gap-1.5 text-sm text-gris">
         <MapPin className="size-4 shrink-0 text-primario" />
-        JOKAGI Studio • Roma Norte, CDMX
+        JOKAGI Studio • {DIRECCION_JOKAGI}
       </p>
 
       <Button forma="pildora" className="mt-6 w-full" onClick={onConfirmar} disabled={botonDeshabilitado}>

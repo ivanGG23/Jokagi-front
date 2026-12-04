@@ -1,9 +1,12 @@
-import { Headset, MessageSquareText } from "lucide-react";
-import { enlaceWhatsApp } from "@/shared/utils/contacto";
+// Imports conservados para reactivar la tarjeta junto con su contenido.
+// import { Headset, MessageSquareText } from "lucide-react";
+// import { enlaceWhatsApp } from "@/shared/utils/contacto";
 
 /** Tarjeta azul para escribir al estudio por WhatsApp */
 export function AtencionConcierge() {
-  return (
+  // Oculta temporalmente la tarjeta sin eliminar su diseño.
+  return null;
+  /*return (
     <section className="rounded-2xl bg-marino p-6 text-white">
       <div className="flex items-center justify-between gap-3">
         <p className="flex items-center gap-2.5 text-[11px] font-semibold uppercase tracking-[0.08em]">
@@ -30,5 +33,5 @@ export function AtencionConcierge() {
         Escribir por WhatsApp
       </a>
     </section>
-  );
+  );*/
 }

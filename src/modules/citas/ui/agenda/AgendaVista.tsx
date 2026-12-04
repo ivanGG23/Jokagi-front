@@ -6,8 +6,10 @@ import type { BloqueDisponibilidad } from "@/modules/disponibilidad/types";
 import { ErrorApi } from "@/shared/api/cliente";
 import { fechaATexto, fechaDesdeTexto } from "@/shared/utils/formato";
 import { cambiarEstadoCita } from "../../api";
+import { citasPorConfirmar } from "../../pendiente";
 import { agendaDelDia, citasDelDia, proximoDiaConHorarios, resumenDia, siguienteEstado } from "../../reglas";
 import type { CitaAgenda } from "../../types";
+import { AvisoPendientes } from "./AvisoPendientes";
 import { ListaDia } from "./ListaDia";
 import { ResumenAgenda } from "./ResumenAgenda";
 import { SelectorDia } from "./SelectorDia";
@@ -33,6 +35,10 @@ export function AgendaVista({ bloques, citasIniciales }: Props) {
 
   const { renglones, canceladas } = agendaDelDia(bloques, citas, fecha);
 
+  // Pendientes de todos los días: las de otros días se avisan arriba, y el total va en la tarjeta
+  const pendientes = citasPorConfirmar(citas);
+  const pendientesEnOtrosDias = pendientes.filter((c) => c.bloque.fecha !== fecha);
+
   const cambiarDia = (nueva: string) => {
     setFecha(nueva);
     setAviso(null);
@@ -52,8 +58,9 @@ export function AgendaVista({ bloques, citasIniciales }: Props) {
 
   return (
     <>
+      <AvisoPendientes citas={pendientesEnOtrosDias} hoy={hoy} onVer={cambiarDia} />
       <SelectorDia fecha={fecha} hoy={hoy} onCambiar={cambiarDia} />
-      <ResumenAgenda {...resumenDia(citasDelDia(citas, fecha))} />
+      <ResumenAgenda {...resumenDia(citasDelDia(citas, fecha))} porConfirmarTotal={pendientes.length} />
 
       {aviso && (
         <p

@@ -11,6 +11,7 @@ import { listarServiciosActivos } from "@/modules/servicios/api";
 import type { Servicio } from "@/modules/servicios/types";
 import { listarUsuarios } from "@/modules/usuarios/api";
 import { ErrorApi } from "@/shared/api/cliente";
+import { DIRECCION_JOKAGI } from "@/shared/utils/contacto";
 
 interface Datos extends DatosAgendaGeneral {
   servicios: Servicio[];
@@ -73,7 +74,7 @@ export default function PaginaAgendaGeneral() {
     <>
       <div className="mb-4 flex items-center justify-between gap-4 text-sm">
         <p className="flex items-center gap-2 font-medium">
-          <Store size={16} /> Sucursal Roma Norte
+          <Store size={16} /> {DIRECCION_JOKAGI}
         </p>
         <div className="flex items-center gap-3">
           <span className="rounded-full bg-celeste px-3 py-1 text-[11px] font-bold uppercase">Modo operativo</span>

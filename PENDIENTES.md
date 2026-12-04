@@ -18,7 +18,8 @@ Puntos de integración: `src/modules/servicios/api.ts`, `src/modules/servicios/i
 
 ## Contenido del establecimiento
 
-- [ ] Confirmar dirección, horarios, datos de contacto y textos comerciales antes de mostrarlos como información real.
+- [x] Dirección confirmada: Calle Central Norte, Suchiapa, Chiapas. Centralizada en `src/shared/utils/contacto.ts`.
+- [ ] Confirmar horarios, datos de contacto y textos comerciales antes de mostrarlos como información real.
 
 ## Acuerdo de trabajo
 
